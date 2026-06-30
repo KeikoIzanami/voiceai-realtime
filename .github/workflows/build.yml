@@ -1,0 +1,66 @@
+name: Build
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build-universal-hook:
+    name: UniversalTextHook (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure CMake
+        working-directory: UniversalTextHook
+        run: cmake -B build -A x64
+
+      - name: Build Release
+        working-directory: UniversalTextHook
+        run: cmake --build build --config Release
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: UniversalTextHook-windows-x64
+          path: |
+            UniversalTextHook/build/Release/UniversalTextHook.dll
+            UniversalTextHook/build/Release/TextHookInjector.exe
+
+  build-subtitle-bridge:
+    name: subtitle-bridge (Rust)
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            artifact: subtitle-bridge/target/release/subtitle-bridge.exe
+            name: subtitle-bridge-windows-x64
+          - os: macos-latest
+            artifact: subtitle-bridge/target/release/subtitle-bridge
+            name: subtitle-bridge-macos
+          - os: ubuntu-latest
+            artifact: subtitle-bridge/target/release/subtitle-bridge
+            name: subtitle-bridge-linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: subtitle-bridge
+
+      - name: cargo build --release
+        run: cargo build --release --manifest-path subtitle-bridge/Cargo.toml
+
+      - name: Upload Windows binary
+        if: matrix.os == 'windows-latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: ${{ matrix.artifact }}
