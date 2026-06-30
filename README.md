@@ -22,7 +22,7 @@ GitHub Actions build tự động khi push lên `main`:
 - `UniversalTextHook.dll` + `TextHookInjector.exe` (Windows)
 - `subtitle-bridge.exe` (Windows)
 
-Artifacts tải tại tab **Actions** → workflow run → **Artifacts**.
+Artifacts tải tại tab **Actions** → workflow run → **Artifacts**, hoặc **Releases** (tự động sau mỗi lần push `main`).
 
 ## Cách dùng
 

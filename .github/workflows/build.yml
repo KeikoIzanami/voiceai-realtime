@@ -52,3 +52,35 @@ jobs:
         with:
           name: subtitle-bridge-windows-x64
           path: subtitle-bridge/target/release/subtitle-bridge.exe
+
+  release:
+    name: Publish GitHub Release
+    needs: [build-universal-hook, build-subtitle-bridge]
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+
+      - name: Prepare release files
+        run: |
+          mkdir -p release
+          cp dist/UniversalTextHook-windows-x64/* release/
+          cp dist/subtitle-bridge-windows-x64/* release/
+          cd release
+          zip -r ../voiceai-realtime-windows-x64.zip .
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: voiceai-realtime v${{ github.run_number }}
+          generate_release_notes: true
+          files: |
+            release/UniversalTextHook.dll
+            release/TextHookInjector.exe
+            release/subtitle-bridge.exe
+            voiceai-realtime-windows-x64.zip
