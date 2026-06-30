@@ -113,7 +113,7 @@ async fn run_pipe_server(args: Args) -> Result<()> {
     loop {
         let mut opts = ServerOptions::new();
         if first_instance {
-            opts = opts.first_pipe_instance(true);
+            opts.first_pipe_instance(true);
             first_instance = false;
         }
 
